@@ -15,3 +15,7 @@
 
 # ignore trail file :: file for testing new concepts
 trial.cpp
+
+# ignore application data (contains credentials)
+**/data/
+/tests

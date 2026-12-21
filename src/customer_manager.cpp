@@ -4,19 +4,7 @@
 // add customer
 bool CustomerManager::add(Customer customer)
 {
-    // get headline
-    std::ofstream fout(project_setup::filenames["customer"], std::ios::app);
-
-    if (!fout)
-    {
-        return false;
-    }
-
-    fout << customer.getSalesId() << "," << customer.getName() << "\n";
-
-    bool status = fout.good();
-
-    return status;
+    return project_setup::appendRow(project_setup::filenames["customer"], utility::getCsvRow({std::to_string(customer.getSalesId()), customer.getName()}));
 }
 
 // fetch customer by sales id

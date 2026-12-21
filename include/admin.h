@@ -23,7 +23,7 @@ public:
     void setName(std::string);
     void setUsername(std::string);
     void setPassword(std::string);
-    bool setByLineData(std::vector<std::any>); // set admin using line data
+    bool setByLineData(std::vector<std::string>); // set admin using line data
 
     // getters
     std::string getName() const;

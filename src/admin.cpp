@@ -23,21 +23,16 @@ void Admin::setPassword(std::string password)
 }
 
 // set by line data
-bool Admin::setByLineData(std::vector<std::any> data)
+bool Admin::setByLineData(std::vector<std::string> data)
 {
     try
     {
-        this->username = std::any_cast<std::string>(data[0]);
-        this->password = std::any_cast<std::string>(data[1]);
-        this->name = std::any_cast<std::string>(data[2]);
+        this->username = data.at(0);
+        this->name = data.at(1);
         return true;
     }
-    catch (const char *e)
+    catch (const std::exception &)
     {
-#ifdef DEBUG_MODE
-        std::cerr << "\n\nError: " << e << "\n";
-        utility::pauseScreen();
-#endif
         return false;
     }
 }

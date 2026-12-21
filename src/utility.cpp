@@ -22,11 +22,199 @@ void utility::clearScreen()
 // pause screen
 void utility::pauseScreen()
 {
+    std::cout << std::flush;
+
 #ifdef _WIN32
-    _getch(); // Windows only
+    if (_isatty(_fileno(stdin))) // nothing to wait for when input is redirected
+    {
+        _getch();
+    }
 #else
-    std::cin.get(); // Linux/macOS
+    if (isatty(STDIN_FILENO))
+    {
+        std::string buffer;
+        utility::readLine(buffer);
+    }
 #endif
+}
+
+// read a line from user
+void utility::readLine(std::string &str)
+{
+    // without this check, the menus would loop forever once the input ends
+    if (!std::getline(std::cin, str))
+    {
+        std::cout << "\n";
+        std::exit(0);
+    }
+}
+
+// read a password from user, showing * for each character
+void utility::readPassword(std::string &str)
+{
+    std::cout << std::flush;
+
+#ifdef _WIN32
+    if (!_isatty(_fileno(stdin))) // nothing to hide when input is redirected
+    {
+        utility::readLine(str);
+        return;
+    }
+
+    auto readKey = []
+    { return _getch(); };
+#else
+    termios old_settings;
+
+    if (tcgetattr(STDIN_FILENO, &old_settings) != 0) // nothing to hide when input is redirected
+    {
+        utility::readLine(str);
+        return;
+    }
+
+    // read key by key without showing the typed characters
+    termios new_settings = old_settings;
+    new_settings.c_lflag &= ~(ICANON | ECHO | ISIG);
+    new_settings.c_cc[VMIN] = 1;
+    new_settings.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &new_settings);
+
+    auto readKey = []
+    { return std::cin.get(); };
+#endif
+
+    str.clear();
+    bool cancelled = false;
+
+    while (true)
+    {
+        int key = readKey();
+
+        if (key == '\r' || key == '\n')
+        {
+            break;
+        }
+
+        if (key == 3 || key == EOF) // ctrl + c or end of input
+        {
+            cancelled = true;
+            break;
+        }
+
+#ifdef _WIN32
+        if (key == 0 || key == 0xE0) // arrow & function keys send a second code
+        {
+            readKey();
+            continue;
+        }
+#endif
+
+        if (key == '\b' || key == 127) // backspace
+        {
+            if (!str.empty())
+            {
+                str.pop_back();
+                std::cout << "\b \b" << std::flush;
+            }
+        }
+        else if (key >= 32) // ignore other control characters
+        {
+            str += static_cast<char>(key);
+            std::cout << '*' << std::flush;
+        }
+    }
+
+#ifndef _WIN32
+    tcsetattr(STDIN_FILENO, TCSANOW, &old_settings);
+#endif
+
+    std::cout << "\n";
+
+    if (cancelled)
+    {
+        std::exit(0);
+    }
+}
+
+// show prompt until a non-empty line is entered
+void utility::readRequired(const std::string &prompt, std::string &str)
+{
+    while (true)
+    {
+        std::cout << prompt;
+        utility::readLine(str);
+
+        if (!utility::isBlank(str))
+        {
+            return;
+        }
+
+        utility::showMessage(MESSAGE_TYPE::FAILURE, "\nThis field is required!\n");
+    }
+}
+
+// show prompt until a non-empty password is entered
+void utility::readRequiredPassword(const std::string &prompt, std::string &str, size_t max_length)
+{
+    while (true)
+    {
+        std::cout << prompt;
+        utility::readPassword(str);
+
+        if (utility::isBlank(str))
+        {
+            utility::showMessage(MESSAGE_TYPE::FAILURE, "\nThis field is required!\n");
+        }
+        else if (str.length() > max_length)
+        {
+            utility::showMessage(MESSAGE_TYPE::FAILURE, "\nMaximum " + std::to_string(max_length) + " characters allowed!\n");
+        }
+        else
+        {
+            return;
+        }
+    }
+}
+
+// strict string to int conversion
+int utility::parseInt(const std::string &str)
+{
+    size_t position = 0;
+    int value = std::stoi(str, &position);
+
+    if (!utility::isBlank(str.substr(position)))
+    {
+        throw std::invalid_argument("not a whole number");
+    }
+
+    return value;
+}
+
+// strict string to double conversion
+double utility::parseDouble(const std::string &str)
+{
+    size_t position = 0;
+    double value = std::stod(str, &position);
+
+    if (!utility::isBlank(str.substr(position)) || !std::isfinite(value))
+    {
+        throw std::invalid_argument("not a number");
+    }
+
+    return value;
+}
+
+// round to 2 decimal places
+double utility::roundMoney(double amount)
+{
+    return std::round(amount * 100.0) / 100.0;
+}
+
+// check if string is empty or only has white spaces
+bool utility::isBlank(const std::string &str)
+{
+    return std::all_of(str.begin(), str.end(), [](unsigned char c)
+                       { return std::isspace(c); });
 }
 
 // header
@@ -69,16 +257,90 @@ void utility::showOption(int serial, std::string title)
     std::cout << serial_str << " " << title << "\n";
 }
 
-// get line data
-std::vector<std::any> utility::getLineData(std::string line)
+// join fields into a csv row :: fields containing commas or quotes are quoted
+std::string utility::getCsvRow(const std::vector<std::string> &fields)
 {
-    std::string cell;
-    std::stringstream ss(line);
-    std::vector<std::any> data;
+    std::string row;
 
-    while (std::getline(ss, cell, ','))
+    for (size_t i = 0; i < fields.size(); i++)
     {
+        if (i > 0)
+        {
+            row += ',';
+        }
+
+        if (fields[i].find_first_of(",\"") == std::string::npos)
+        {
+            row += fields[i];
+            continue;
+        }
+
+        row += '"';
+        for (char c : fields[i])
+        {
+            if (c == '"')
+            {
+                row += '"'; // escape quote by doubling it
+            }
+            row += c;
+        }
+        row += '"';
+    }
+
+    return row;
+}
+
+// split a csv row into fields :: empty fields are kept, including the last one
+std::vector<std::string> utility::getLineData(const std::string &line)
+{
+    size_t start = 0;
+    std::vector<std::string> data;
+
+    while (true)
+    {
+        std::string cell;
+        size_t end = std::string::npos;
+        bool quoted = false;
+
+        if (start < line.size() && line[start] == '"')
+        {
+            size_t i = start + 1;
+
+            for (; i < line.size(); i++)
+            {
+                if (line[i] != '"')
+                {
+                    cell += line[i];
+                }
+                else if (i + 1 < line.size() && line[i + 1] == '"')
+                {
+                    cell += '"';
+                    i++;
+                }
+                else
+                {
+                    // closing quote must be followed by a comma or the end of line
+                    quoted = i + 1 == line.size() || line[i + 1] == ',';
+                    end = i + 1;
+                    break;
+                }
+            }
+        }
+
+        if (!quoted) // plain field
+        {
+            end = std::min(line.find(',', start), line.size());
+            cell = line.substr(start, end - start);
+        }
+
         data.push_back(cell);
+
+        if (end >= line.size())
+        {
+            break;
+        }
+
+        start = end + 1;
     }
 
     return data;
@@ -119,13 +381,14 @@ void utility::convertToUpperCase(std::string &str)
 {
     std::transform(str.begin(), str.end(), str.begin(),
                    [](unsigned char c)
-                   { return std::toupper(c); });
+                   { return static_cast<char>(std::toupper(c)); });
 }
 
 // erase white space
 void utility::eraseWhiteSpace(std::string &str)
 {
-    str.erase(std::remove_if(str.begin(), str.end(), ::isspace), str.end());
+    str.erase(std::remove_if(str.begin(), str.end(), [](unsigned char c)
+                             { return std::isspace(c); }), str.end());
 }
 
 // get date string
@@ -141,7 +404,7 @@ std::string utility::getDateString(std::array<int, 3> date, bool adding)
         date_string.append(std::to_string(date[0]));
         date[1] < 10 ? date_string.append("-0") : date_string.append("-");
         date_string.append(std::to_string(date[1]));
-        date[1] < 10 ? date_string.append("-0") : date_string.append("-");
+        date[2] < 10 ? date_string.append("-0") : date_string.append("-");
         date_string.append(std::to_string(date[2]));
 
         return date_string;
@@ -151,7 +414,7 @@ std::string utility::getDateString(std::array<int, 3> date, bool adding)
 // get time string
 std::string utility::getTimeString(std::array<int, 3> time, bool adding)
 {
-    if (time[0] == 0)
+    if (time[0] < 0) // unknown time :: hour 0 is a valid time
     {
         return adding ? "" : "-";
     }
@@ -174,6 +437,14 @@ std::string utility::getFormattedDouble(double dbl)
 {
     std::ostringstream oss;
     oss << std::fixed << std::setprecision(2) << dbl;
+    return oss.str();
+}
+
+// get double as string without losing digits
+std::string utility::getPreciseDouble(double dbl)
+{
+    std::ostringstream oss;
+    oss << std::setprecision(15) << dbl;
     return oss.str();
 }
 
@@ -207,7 +478,7 @@ std::array<int, 3> utility::getTimeFromString(std::string str)
 {
     if (str == "")
     {
-        return {0, 0, 0};
+        return {-1, -1, -1}; // unknown time
     }
 
     std::string cell;

@@ -39,7 +39,7 @@ public:
     void setToleVillage(std::string);
     void setWard(int);
     void setAddress(std::string, std::string, std::string, int); // set full address
-    bool setByLineData(std::vector<std::any>);
+    bool setByLineData(std::vector<std::string>);
 
     // getters
     std::string getName() const;

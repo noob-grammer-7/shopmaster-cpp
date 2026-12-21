@@ -49,7 +49,7 @@ public:
     void setAddedDate(std::array<int, 3>);
     void setRemovedDate(std::array<int, 3>);
     void setModifiedDate(std::array<int, 3>);
-    bool setByLineData(std::vector<std::any>); // set admin using line data
+    bool setByLineData(std::vector<std::string>); // set admin using line data
 
     // getters
     int getId() const;

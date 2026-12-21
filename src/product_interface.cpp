@@ -26,7 +26,7 @@ void product_interface::menu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -84,8 +84,7 @@ void product_interface::add()
         utility::header("ADD NEW PRODUCT");
 
         // name
-        std::cout << "Name        :: ";
-        std::getline(std::cin, name);
+        utility::readRequired("Name        :: ", name);
 
         if (!productManager.isValidProductName(name))
         {
@@ -99,11 +98,11 @@ void product_interface::add()
             while (!valid_rate)
             {
                 std::cout << "\nRate        :: ";
-                std::getline(std::cin, rate_str);
+                utility::readLine(rate_str);
 
                 try
                 {
-                    rate = std::stof(rate_str);
+                    rate = utility::parseDouble(rate_str);
 
                     if (rate > 0)
                     {
@@ -115,7 +114,7 @@ void product_interface::add()
                         utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid rate!\n");
                     }
                 }
-                catch (const std::invalid_argument &e)
+                catch (const std::exception &)
                 {
                     utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
                 }
@@ -125,11 +124,11 @@ void product_interface::add()
             while (!valid_qty)
             {
                 std::cout << "\nQuantity    :: ";
-                std::getline(std::cin, qty_str);
+                utility::readLine(qty_str);
 
                 try
                 {
-                    qty = std::stof(qty_str);
+                    qty = utility::parseInt(qty_str);
 
                     if (qty > 0)
                     {
@@ -141,7 +140,7 @@ void product_interface::add()
                         utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid quantity!\n");
                     }
                 }
-                catch (const std::invalid_argument &e)
+                catch (const std::exception &)
                 {
                     utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
                 }
@@ -161,7 +160,7 @@ void product_interface::add()
             product.view();
 
             std::cout << "\n\nAre you sure you want to add this product [y/n]? ";
-            std::getline(std::cin, choice);
+            utility::readLine(choice);
 
             if (choice != "y" && choice != "Y")
             {
@@ -183,7 +182,7 @@ void product_interface::add()
         }
 
         std::cout << "\n\nDo you want to add another product [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -212,15 +211,15 @@ void product_interface::update()
 
         // get product id
         std::cout << "Enter product ID to update :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         try
         {
-            id = std::stoi(buffer);
+            id = utility::parseInt(buffer);
             product.setId(id);
             valid_id = true;
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             valid_id = false;
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -246,7 +245,7 @@ void product_interface::update()
 
                     // check for correct product
                     std::cout << "\n\nAre you sure you want to update this product [y/n]? ";
-                    std::getline(std::cin, buffer);
+                    utility::readLine(buffer);
 
                     if (buffer == "y" || buffer == "Y")
                     {
@@ -257,14 +256,18 @@ void product_interface::update()
 
                         // name
                         std::cout << "\nName        :: ";
-                        std::getline(std::cin, buffer);
+                        utility::readLine(buffer);
 
-                        if (!buffer.empty())
+                        if (!utility::isBlank(buffer))
                         {
-                            // check if the name is already taken
                             utility::convertToWordCase(buffer);
 
-                            if (buffer != product.getName())
+                            // check if the name is already taken
+                            if (!productManager.isValidProductName(buffer, id))
+                            {
+                                utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nThis name is already taken! Keeping the old name.\n");
+                            }
+                            else if (buffer != product.getName())
                             {
                                 detail_updated = true;
                                 updated_product.setName(buffer);
@@ -275,7 +278,7 @@ void product_interface::update()
                         while (true)
                         {
                             std::cout << "\nRate        :: ";
-                            std::getline(std::cin, buffer);
+                            utility::readLine(buffer);
 
                             if (buffer.empty())
                             {
@@ -285,7 +288,7 @@ void product_interface::update()
                             {
                                 try
                                 {
-                                    rate = std::stod(buffer);
+                                    rate = utility::parseDouble(buffer);
 
                                     if (rate > 0.0)
                                     {
@@ -301,7 +304,7 @@ void product_interface::update()
                                         utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nInvalid rate!\n");
                                     }
                                 }
-                                catch (const std::invalid_argument &e)
+                                catch (const std::exception &)
                                 {
                                     utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nInvalid input!\n");
                                 }
@@ -310,7 +313,7 @@ void product_interface::update()
 
                         if (!detail_updated)
                         {
-                            utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nNo details to be updated updated!\n");
+                            utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nNo details to update!\n");
                         }
                         else
                         {
@@ -321,7 +324,7 @@ void product_interface::update()
                             updated_product.view();
 
                             std::cout << "\n\nAre you sure you want to update this product [y/n]? ";
-                            std::getline(std::cin, buffer);
+                            utility::readLine(buffer);
 
                             if (buffer != "y" && buffer != "Y")
                             {
@@ -345,9 +348,9 @@ void product_interface::update()
         }
 
         std::cout << "\nDo you want to update another product [y/n]? ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
-        if (buffer != "y" && buffer != "y")
+        if (buffer != "y" && buffer != "Y")
         {
             break;
         }
@@ -370,15 +373,15 @@ void product_interface::restock()
 
         // get product id
         std::cout << "Enter product ID to restock :: ";
-        std::getline(std::cin, id_str);
+        utility::readLine(id_str);
 
         try
         {
-            id = std::stoi(id_str);
+            id = utility::parseInt(id_str);
             product.setId(id);
             valid_id = true;
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             valid_id = false;
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -404,15 +407,17 @@ void product_interface::restock()
                 }
                 else
                 {
+                    valid_qty = false;
+
                     // proceed
                     std::cout << "\nEnter the quantity to add :: ";
-                    std::getline(std::cin, qty_str);
+                    utility::readLine(qty_str);
 
                     try
                     {
-                        qty = std::stoi(qty_str);
+                        qty = utility::parseInt(qty_str);
 
-                        if (qty == 0)
+                        if (qty <= 0)
                         {
                             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid quantity!");
                         }
@@ -421,9 +426,8 @@ void product_interface::restock()
                             valid_qty = true;
                         }
                     }
-                    catch (const std::invalid_argument &e)
+                    catch (const std::exception &)
                     {
-                        valid_qty = false;
                         utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!");
                     }
 
@@ -445,9 +449,9 @@ void product_interface::restock()
         }
 
         std::cout << "\n\nDo you want to restock another product [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
-        if (choice != "y" && choice != "y")
+        if (choice != "y" && choice != "Y")
         {
             break;
         }
@@ -469,15 +473,15 @@ void product_interface::remove()
 
         // get product id
         std::cout << "Enter product ID to remove :: ";
-        std::getline(std::cin, id_str);
+        utility::readLine(id_str);
 
         // convert string id into integer id
         try
         {
-            id = std::stoi(id_str);
+            id = utility::parseInt(id_str);
             product.setId(id);
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             id = 0;
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!");
@@ -506,7 +510,7 @@ void product_interface::remove()
                 else
                 {
                     std::cout << "\nAre you sure you want to remove this product [y/n]? ";
-                    std::getline(std::cin, choice);
+                    utility::readLine(choice);
 
                     if (choice == "y" || choice == "Y")
                     {
@@ -524,7 +528,7 @@ void product_interface::remove()
         }
 
         std::cout << "\n\nDo you want to remove another product [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -554,7 +558,7 @@ void product_interface::searchMenu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -590,16 +594,16 @@ void product_interface::searchById()
     {
         product_found = false;
 
-        utility::header("SEARCH BY PRODUCT BY ID");
+        utility::header("SEARCH PRODUCT BY ID");
 
         std::cout << "Enter product ID to search :: ";
-        std::getline(std::cin, id_str);
+        utility::readLine(id_str);
 
         std::cout << "\n";
 
         try
         {
-            id = std::stoi(id_str);
+            id = utility::parseInt(id_str);
 
             product_found = productManager.searchById(id, product);
 
@@ -612,15 +616,15 @@ void product_interface::searchById()
                 utility::showMessage(utility::MESSAGE_TYPE::INFO, "No product found with this ID!");
             }
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "Invalid input!");
         }
 
         std::cout << "\n\nDo you want to search another product [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
-        if (choice != "y" && choice != "y")
+        if (choice != "y" && choice != "Y")
         {
             break;
         }
@@ -630,60 +634,34 @@ void product_interface::searchById()
 // search by name
 void product_interface::searchByName()
 {
-    bool found;
-    std::string name, target_name, choice;
-    const std::vector<int> spaces = {6, 25, 12, 7, 12, 12, 15, 13};
+    std::string target_name, choice;
+
+    ProductManager productManager;
 
     while (true)
     {
-        found = false;
-        utility::header("SEARCH BY PRODUCT BY NAMES");
+        utility::header("SEARCH PRODUCT BY NAME");
 
         std::cout << "Enter product name to search :: ";
-        std::getline(std::cin, target_name);
+        utility::readLine(target_name);
 
-        utility::convertToLowerCase(target_name);
+        std::vector<Product> products = productManager.searchByName(target_name);
 
         std::cout << "\n";
 
-        std::cout << std::left << std::setw(6) << "ID"
-                  << std::setw(25) << "Name"
-                  << std::setw(10) << std::right << "Rate" << "  "
-                  << std::setw(5) << "Qty" << "  "
-                  << std::setw(12) << std::left << "Added On"
-                  << std::setw(12) << "Removed On"
-                  << std::setw(15) << "Last Modified"
-                  << std::setw(11) << "Status" << "\n";
-
-        for (Product product : ProductManager::fetchAllProducts())
+        if (products.empty())
         {
-            name = product.getName();
-            utility::convertToLowerCase(name);
-
-            if (name.find(target_name) != std::string::npos)
-            {
-                found = true;
-
-                std::cout << std::left << std::setw(6) << product.getId()
-                          << std::setw(25) << product.getName()
-                          << std::setw(10) << std::right << product.getRate() << "  "
-                          << std::setw(5) << product.getQuantity() << "  "
-                          << std::setw(12) << std::left << utility::getDateString(product.getAddedDate(), false)
-                          << std::setw(12) << utility::getDateString(product.getRemovedDate(), false)
-                          << std::setw(15) << utility::getDateString(product.getLastModifiedDate(), false)
-                          << std::setw(11) << product.getStatusString() << "\n";
-            }
+            utility::showMessage(utility::MESSAGE_TYPE::INFO, "No product found with this name!\n");
         }
-
-        if (!found)
+        else
         {
-            utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nNo product found with this name!\n");
+            product_interface::viewFormattedProducts(products);
         }
 
         std::cout << "\nDo you want to search another product [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
-        if (choice != "y" && choice != "y")
+        if (choice != "y" && choice != "Y")
         {
             break;
         }
@@ -714,7 +692,7 @@ void product_interface::viewMenu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -759,7 +737,7 @@ void product_interface::viewAllProducts()
 
     if (products.empty())
     {
-        utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nNo product has been been added yet!\n");
+        utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nNo product has been added yet!\n");
     }
 
     std::cout << "\nPress any key to continue...";
@@ -808,13 +786,13 @@ void product_interface::viewOutOfStockProducts()
 // view removed products
 void product_interface::viewRemovedProducts()
 {
-    utility::header("VIEW OUT OF STOCK PRODUCTS");
+    utility::header("VIEW REMOVED PRODUCTS");
 
-    std::vector<Product> out_of_stock_products = ProductManager::fetchProductsByStatus(PRODUCT_STATUS::REMOVED);
+    std::vector<Product> removed_products = ProductManager::fetchProductsByStatus(PRODUCT_STATUS::REMOVED);
 
-    product_interface::viewFormattedProducts(out_of_stock_products);
+    product_interface::viewFormattedProducts(removed_products);
 
-    if (out_of_stock_products.empty())
+    if (removed_products.empty())
     {
         utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nNo removed product found!\n");
     }
@@ -848,7 +826,7 @@ void product_interface::viewSoldProducts()
             std::cout << std::left << std::setw(6) << product.getId()
                       << std::setw(10) << product.getSalesId()
                       << std::setw(25) << product.getName()
-                      << std::setw(10) << std::right << product.getRate() << "  "
+                      << std::setw(10) << std::right << utility::getFormattedDouble(product.getRate()) << "  "
                       << std::setw(5) << product.getQuantity() << "\n";
         }
     }
@@ -880,7 +858,7 @@ void product_interface::viewFormattedProducts(std::vector<Product> products)
 
         std::cout << std::left << std::setw(6) << product.getId()
                   << std::setw(25) << product.getName()
-                  << std::setw(10) << std::right << product.getRate() << "  "
+                  << std::setw(10) << std::right << utility::getFormattedDouble(product.getRate()) << "  "
                   << std::setw(5) << product.getQuantity() << "  "
                   << std::setw(12) << std::left << utility::getDateString(product.getAddedDate(), false)
                   << std::setw(12) << utility::getDateString(product.getRemovedDate(), false)
@@ -891,6 +869,6 @@ void product_interface::viewFormattedProducts(std::vector<Product> products)
     if (total_qty > 0)
     {
         std::cout << "\nTotal quantity  :: " << total_qty << "\n";
-        std::cout << "Total net price :: " << total_net_price << "\n";
+        std::cout << "Total net price :: " << utility::getFormattedDouble(total_net_price) << "\n";
     }
 }

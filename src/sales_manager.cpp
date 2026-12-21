@@ -6,21 +6,19 @@
 // add new sales
 bool SalesManager::add(Sales sales)
 {
-    std::ofstream fout(project_setup::filenames["sales"], std::ios::app);
+    std::string row = utility::getCsvRow({
+        std::to_string(sales.getSalesId()),
+        std::to_string(sales.getEmployeeId()),
+        utility::getPreciseDouble(sales.getNetAmount()),
+        utility::getPreciseDouble(sales.getDiscount()),
+        utility::getPreciseDouble(sales.getGrossAmount()),
+        utility::getPreciseDouble(sales.getTender()),
+        utility::getPreciseDouble(sales.getChange()),
+        utility::getDateString(sales.getDate(), true),
+        utility::getTimeString(sales.getTime(), true),
+    });
 
-    fout << sales.getSalesId() << ","
-         << sales.getEmployeeId() << ","
-         << sales.getNetAmount() << ","
-         << sales.getDiscount() << ","
-         << sales.getGrossAmount() << ","
-         << sales.getTender() << ","
-         << sales.getChange() << ","
-         << utility::getDateString(sales.getDate(), true) << ","
-         << utility::getTimeString(sales.getTime(), true) << "\n";
-
-    bool status = fout.good();
-
-    return status;
+    return project_setup::appendRow(project_setup::filenames["sales"], row);
 }
 
 // generate sales id
@@ -42,7 +40,7 @@ int SalesManager::generateId()
     while (std::getline(fin, line))
     {
         Sales sales;
-        std::vector<std::any> data = utility::getLineData(line);
+        std::vector<std::string> data = utility::getLineData(line);
 
         if (sales.setByLineData(data))
         {
@@ -75,7 +73,7 @@ bool SalesManager::fetchSalesReportById(int sales_id, Sales &sales)
     while (std::getline(fin, line))
     {
         Sales temp_sales;
-        std::vector<std::any> data = utility::getLineData(line);
+        std::vector<std::string> data = utility::getLineData(line);
 
         if (temp_sales.setByLineData(data))
         {
@@ -143,7 +141,7 @@ std::vector<Sales> SalesManager::fetchSalesReports(int year, int month, int day)
 
     while (std::getline(fin, line))
     {
-        std::vector<std::any> data = utility::getLineData(line);
+        std::vector<std::string> data = utility::getLineData(line);
 
         if (sale.setByLineData(data))
         {

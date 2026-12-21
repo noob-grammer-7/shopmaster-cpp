@@ -25,7 +25,7 @@ bool AdminManager::registrationStatus()
     }
     else
     {
-        std::vector<std::any> data = utility::getLineData(line);
+        std::vector<std::string> data = utility::getLineData(line);
         return admin.setByLineData(data); // set admin using line data
     }
 }
@@ -33,51 +33,16 @@ bool AdminManager::registrationStatus()
 // register
 bool AdminManager::registration(Admin admin)
 {
-    std::ofstream file(project_setup::filenames["admin"], std::ios::app);
-
-    if (!file)
-    {
-        return false;
-    }
-
-    file << admin.getUsername() << "," << admin.getPassword() << "," << admin.getName() << "\n";
-
-    bool status = file.good();
-
-    return status;
+    return this->update(admin);
 }
 
 // login
 bool AdminManager::login(std::string username, std::string password)
 {
-    std::ifstream file(project_setup::filenames["admin"]);
+    Admin admin, input;
+    input.setUsername(username); // apply the same formatting as the stored username
 
-    if (!file)
-    {
-        return false;
-    }
-
-    std::string line;
-
-    std::getline(file, line); // skip healine
-    std::getline(file, line);
-
-    if (line.length() == 0)
-    {
-        return false;
-    }
-    else
-    {
-        Admin admin;
-        std::vector<std::any> data = utility::getLineData(line);
-
-        if (!admin.setByLineData(data)) 
-        {
-            return false;
-        }
-
-        return username == admin.getUsername() && password == admin.getPassword();
-    }
+    return this->fetch(admin) && input.getUsername() == admin.getUsername() && project_setup::verifyPassword(project_setup::ACCOUNT_TYPE::ADMIN, project_setup::admin_id, password);
 }
 
 // fetch admin details
@@ -100,35 +65,20 @@ bool AdminManager::fetch(Admin &admin)
     if (!line.empty())
     {
         status = admin.setByLineData(utility::getLineData(line));
+        admin.setPassword(project_setup::fetchPassword(project_setup::ACCOUNT_TYPE::ADMIN, project_setup::admin_id));
     }
 
     return status;
 }
 
-// update username
+// update admin details
 bool AdminManager::update(Admin admin)
 {
-    std::fstream file;
-
-    // open file and get headline
-    file.open(project_setup::filenames["admin"], std::ios::in);
-
-    if (!file)
+    // password goes to the binary file, everything else to the csv file
+    if (!admin.getPassword().empty() && !project_setup::savePassword(project_setup::ACCOUNT_TYPE::ADMIN, project_setup::admin_id, admin.getPassword()))
     {
         return false;
     }
 
-    std::string heading;
-    std::getline(file, heading); // get heading
-    file.close();
-
-    // open file and update line
-    file.open(project_setup::filenames["admin"], std::ios::out);
-
-    file << heading << "\n"; // write heading
-    file << admin.getUsername() << "," << admin.getPassword() << "," << admin.getName() << "\n";
-
-    bool status = file.good();
-
-    return status;
+    return project_setup::rewriteFile(project_setup::filenames["admin"], {utility::getCsvRow({admin.getUsername(), admin.getName()})});
 }

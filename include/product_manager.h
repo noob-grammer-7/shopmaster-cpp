@@ -12,8 +12,8 @@ public:
     bool remove(int);                                       // remove product
     bool restock(int, int);                                 // restock
     bool searchById(int, Product &) const;                  // search by id
-    std::vector<Product> searchByName(std::string &) const; // search by name
-    bool isValidProductName(std::string &) const;           // check if the product name is already taken
+    std::vector<Product> searchByName(std::string) const;   // search by name
+    bool isValidProductName(const std::string &, int = 0) const; // check if the product name is available (ignoring the given product id)
     int getValidId() const;                                 // get valid id
     bool sellProduct(std::vector<Product>);                 // sell product
 

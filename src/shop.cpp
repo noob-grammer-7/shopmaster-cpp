@@ -69,27 +69,24 @@ void Shop::setAddress(std::string district, std::string municipality, std::strin
     this->ward = ward;
 }
 
-bool Shop::setByLineData(std::vector<std::any> data)
+bool Shop::setByLineData(std::vector<std::string> data)
 {
     bool status = false;
     try
     {
-        this->name = std::any_cast<std::string>(data[0]);
-        this->pan = std::any_cast<std::string>(data[1]);
-        this->contact_number = std::any_cast<std::string>(data[2]);
-        this->currency = std::any_cast<std::string>(data[3]);
-        this->district = std::any_cast<std::string>(data[4]);
-        this->municipality = std::any_cast<std::string>(data[5]);
-        this->tole_village = std::any_cast<std::string>(data[6]);
-        this->ward = std::stoi(std::any_cast<std::string>(data[7]));
+        this->name = data.at(0);
+        this->pan = data.at(1);
+        this->contact_number = data.at(2);
+        this->currency = data.at(3);
+        this->district = data.at(4);
+        this->municipality = data.at(5);
+        this->tole_village = data.at(6);
+        this->ward = std::stoi(data.at(7));
 
         status = true;
     }
-    catch (const char *e)
+    catch (const std::exception &)
     {
-#ifdef DEBUG_MODE
-        std::cerr << "\n\nError: " << e << "\n";
-#endif
         status = false;
     }
     return status;

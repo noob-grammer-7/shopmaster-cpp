@@ -43,7 +43,7 @@ void admin_interface::profileMenu()
         std::string choice;
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -81,22 +81,20 @@ bool admin_interface::registration()
 
     utility::showMessage(utility::MESSAGE_TYPE::INFO, "Admin has not been registered yet!");
 
-    std::cout << "\n\nUsername    :: ";
-    std::getline(std::cin, username);
+    std::cout << "\n";
+    utility::readRequired("\nUsername    :: ", username);
     admin.setUsername(username);
 
-    std::cout << "\nPassword    :: ";
-    std::getline(std::cin, password);
+    utility::readRequiredPassword("\nPassword    :: ", password, project_setup::max_password_length);
     admin.setPassword(password);
 
-    std::cout << "\nName        :: ";
-    std::getline(std::cin, name);
+    utility::readRequired("\nName        :: ", name);
     admin.setName(name);
 
     // show admin details
     utility::header("ADMIN REGISTRATION DETAILS");
     std::cout << "Username    :: " << admin.getUsername() << "\n\n";
-    std::cout << "Password    :: " << admin.getPassword() << "\n\n";
+    std::cout << "Password    :: " << utility::password_mask << "\n\n";
     std::cout << "Name        :: " << admin.getName() << "\n";
 
     return adminManager.registration(admin);
@@ -105,7 +103,6 @@ bool admin_interface::registration()
 // login
 bool admin_interface::login()
 {
-    Admin admin;
     AdminManager adminManager;
 
     std::string username, password;
@@ -113,10 +110,10 @@ bool admin_interface::login()
     utility::header("ADMIN LOGIN");
 
     std::cout << "Username    :: ";
-    std::getline(std::cin, username);
+    utility::readLine(username);
 
     std::cout << "\nPassword    :: ";
-    std::getline(std::cin, password);
+    utility::readPassword(password);
 
     return adminManager.login(username, password);
 }
@@ -136,8 +133,8 @@ void admin_interface::updateName(Admin admin)
 
         std::cout << "Old name    :: " << old_name;
 
-        std::cout << "\n\nNew Name    :: ";
-        std::getline(std::cin, new_name);
+        std::cout << "\n";
+        utility::readRequired("\nNew Name    :: ", new_name);
 
         utility::convertToLowerCase(new_name);
         utility::convertToLowerCase(old_name);
@@ -164,7 +161,7 @@ void admin_interface::updateName(Admin admin)
         }
 
         std::cout << "\n\nDo you want to try again [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "Y" && choice != "y")
         {
@@ -187,8 +184,11 @@ void admin_interface::updateUsername(Admin admin)
 
         std::cout << "Old username       :: " << admin.getUsername() << "\n\n";
 
-        std::cout << "Enter new username :: ";
-        std::getline(std::cin, new_username);
+        utility::readRequired("Enter new username :: ", new_username);
+
+        // apply the same formatting as the stored username
+        utility::eraseWhiteSpace(new_username);
+        utility::convertToLowerCase(new_username);
 
         if (new_username == admin.getUsername())
         {
@@ -215,7 +215,7 @@ void admin_interface::updateUsername(Admin admin)
         }
 
         std::cout << "\n\nDo you want to try again [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "Y" && choice != "y")
         {
@@ -242,16 +242,15 @@ void admin_interface::updatePassword(Admin admin)
 
         // get old password
         std::cout << "Enter old password :: ";
-        std::getline(std::cin, old_password);
+        utility::readPassword(old_password);
 
-        if (old_password != admin.getPassword())
+        if (!project_setup::verifyPassword(project_setup::ACCOUNT_TYPE::ADMIN, project_setup::admin_id, old_password))
         {
             utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nInvalid password!");
         }
         else
         {
-            std::cout << "\nEnter new password :: ";
-            std::getline(std::cin, new_password);
+            utility::readRequiredPassword("\nEnter new password :: ", new_password, project_setup::max_password_length);
 
             if (new_password == admin.getPassword())
             {
@@ -260,7 +259,7 @@ void admin_interface::updatePassword(Admin admin)
             else
             {
                 std::cout << "\nEnter again for confirmation :: ";
-                std::getline(std::cin, new_password_confirmation);
+                utility::readPassword(new_password_confirmation);
 
                 if (new_password != new_password_confirmation)
                 {
@@ -287,7 +286,7 @@ void admin_interface::updatePassword(Admin admin)
         }
 
         std::cout << "\n\nDo you want to try again [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "Y" && choice != "y")
         {

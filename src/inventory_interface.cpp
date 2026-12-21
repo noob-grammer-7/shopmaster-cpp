@@ -50,23 +50,23 @@ void inventory_interface::sell(int current_emp_id)
         change = 0.0;
 
         std::cout << "\nEnter product ID to sell :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         try
         {
-            id = std::stoi(buffer);
+            id = utility::parseInt(buffer);
 
-            if (id == 0)
+            if (id <= 0)
             {
                 utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nInvalid id!");
             }
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!");
         }
 
-        if (id != 0)
+        if (id > 0)
         {
             // check of the product id is valid
             for (Product product : available_products)
@@ -104,12 +104,12 @@ void inventory_interface::sell(int current_emp_id)
                     {
                         std::cout << "\nEnter quantity :: ";
 
-                        std::getline(std::cin, buffer);
+                        utility::readLine(buffer);
 
                         // input validation
                         try
                         {
-                            qty = std::stoi(buffer);
+                            qty = utility::parseInt(buffer);
 
                             // input quantity = 0
                             if (qty <= 0)
@@ -128,7 +128,7 @@ void inventory_interface::sell(int current_emp_id)
 
                             break;
                         }
-                        catch (const std::invalid_argument &e)
+                        catch (const std::exception &)
                         {
                             utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nInvalid input!\n");
                             continue;
@@ -151,7 +151,7 @@ void inventory_interface::sell(int current_emp_id)
         }
 
         std::cout << "\n\nDo you want to add more products [y/n]? :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         if (buffer == "y" || buffer == "Y")
         {
@@ -182,12 +182,14 @@ void inventory_interface::sell(int current_emp_id)
             }
         }
 
-        std::cout << "\nNet amount    :: " << net_amount;
+        net_amount = utility::roundMoney(net_amount);
+
+        std::cout << "\nNet amount    :: " << utility::getFormattedDouble(net_amount);
 
         while (true)
         {
             std::cout << "\n\nDiscount (%)  :: ";
-            std::getline(std::cin, buffer);
+            utility::readLine(buffer);
 
             if (buffer.empty())
             {
@@ -198,7 +200,7 @@ void inventory_interface::sell(int current_emp_id)
             {
                 try
                 {
-                    discount = std::stod(buffer);
+                    discount = utility::parseDouble(buffer);
 
                     if (discount < 0 || discount > 100)
                     {
@@ -208,18 +210,18 @@ void inventory_interface::sell(int current_emp_id)
 
                     break;
                 }
-                catch (const std::invalid_argument &e)
+                catch (const std::exception &)
                 {
                     utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nInvalid input!");
                 }
             }
         }
 
-        gross_amount = net_amount - (discount / 100) * net_amount;
+        gross_amount = utility::roundMoney(net_amount - (discount / 100) * net_amount);
 
         // ask for proceeding to checkout
         std::cout << "\nProceed to checkout [y/n]? :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         if (buffer != "y" && buffer != "Y")
         {
@@ -232,24 +234,24 @@ void inventory_interface::sell(int current_emp_id)
         // tender
         while (true)
         {
-            std::cout << "\nGross amount  :: " << gross_amount << "\n";
+            std::cout << "\nGross amount  :: " << utility::getFormattedDouble(gross_amount) << "\n";
             std::cout << "\nTender amount :: ";
-            std::getline(std::cin, buffer);
+            utility::readLine(buffer);
 
             try
             {
-                tender = std::stod(buffer);
+                tender = utility::roundMoney(utility::parseDouble(buffer));
 
-                if (tender < gross_amount || tender <= 0)
+                if (tender < gross_amount)
                 {
                     utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nInsufficient amount!\n");
                     continue;
                 }
 
-                change = tender - gross_amount;
+                change = utility::roundMoney(tender - gross_amount);
                 break;
             }
-            catch (const std::invalid_argument &e)
+            catch (const std::exception &)
             {
                 utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nInvalid amount!\n");
             }
@@ -266,10 +268,10 @@ void inventory_interface::sell(int current_emp_id)
         // get customer details
         // name
         std::cout << "\nCustomer name :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         // set customer details
-        buffer.empty() ? customer.setName("Unknown") : customer.setName(buffer);
+        utility::isBlank(buffer) ? customer.setName("Unknown") : customer.setName(buffer);
         customer.setSalesId(sales_id); // set sales id to customer
 
         // set sales details
@@ -286,8 +288,15 @@ void inventory_interface::sell(int current_emp_id)
         sales.setDate({current_date_time[0], current_date_time[1], current_date_time[2]});
         sales.setTime({current_date_time[3], current_date_time[4], current_date_time[5]});
 
-        sales_interface::saveInvoice(sales, cart, customer); // save sales
-        sales_interface::showInvoice(sales, cart, customer); // show invoide
+        // save sales
+        if (sales_interface::saveInvoice(sales, cart, customer))
+        {
+            sales_interface::showInvoice(sales, cart, customer); // show invoice
+        }
+        else
+        {
+            utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nSale could not be saved completely! Check the stock and sales records before trying again.\n");
+        }
 
         std::cout << "\nPress any key to continue...";
         utility::pauseScreen();

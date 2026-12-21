@@ -44,7 +44,7 @@ void Employee::setStatusByString(std::string str)
 {
     if (str == "Inactive" || str == "inactive" || str == "INACTIVE")
         this->status = EMPLOYEE_STATUS::INACTIVE;
-    if (str == "Active" || str == "active" || str == "ACTIVE")
+    else if (str == "Active" || str == "active" || str == "ACTIVE")
         this->status = EMPLOYEE_STATUS::ACTIVE;
     else
         this->status = EMPLOYEE_STATUS::INACTIVE;
@@ -69,20 +69,19 @@ void Employee::setModifiedDate(std::array<int, 3> date)
 }
 
 // set admin using line data
-bool Employee::setByLineData(std::vector<std::any> data)
+bool Employee::setByLineData(std::vector<std::string> data)
 {
     try
     {
-        this->id = std::stoi(std::any_cast<std::string>(data[0]));
-        this->username = std::any_cast<std::string>(data[1]);
-        this->password = std::any_cast<std::string>(data[2]);
-        this->setName(std::any_cast<std::string>(data[3]));
-        this->contact_number = std::any_cast<std::string>(data[4]);
+        this->id = std::stoi(data.at(0));
+        this->username = data.at(1);
+        this->setName(data.at(2));
+        this->contact_number = data.at(3);
 
         std::string date_string;
 
         // added date
-        date_string = std::any_cast<std::string>(data[5]);
+        date_string = data.at(4);
         if (date_string.empty())
         {
             this->setAddedDate({0, 0, 0});
@@ -94,7 +93,7 @@ bool Employee::setByLineData(std::vector<std::any> data)
         }
 
         // removed date
-        date_string = std::any_cast<std::string>(data[6]);
+        date_string = data.at(5);
         if (date_string.empty())
             this->setRemovedDate({0, 0, 0});
         else
@@ -104,7 +103,7 @@ bool Employee::setByLineData(std::vector<std::any> data)
         }
 
         // modified date
-        date_string = std::any_cast<std::string>(data[7]);
+        date_string = data.at(6);
 
         if (date_string.empty())
             this->setModifiedDate({0, 0, 0});
@@ -114,16 +113,12 @@ bool Employee::setByLineData(std::vector<std::any> data)
             this->setModifiedDate(arr_last_modified);
         }
 
-        this->setStatusByString(std::any_cast<std::string>(data[8]));
+        this->setStatusByString(data.at(7));
 
         return true;
     }
-    catch (const char *e)
+    catch (const std::exception &)
     {
-#ifdef DEBUG_MODE
-        std::cerr << "\n\nError: " << e << "\n";
-        utility::pauseScreen();
-#endif
         return false;
     }
 }

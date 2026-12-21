@@ -57,22 +57,22 @@ void Sales::setTime(std::array<int, 3> time)
 }
 
 // setter :: using line data
-bool Sales::setByLineData(std::vector<std::any> data)
+bool Sales::setByLineData(std::vector<std::string> data)
 {
     try
     {
-        sales_id = std::stoi(std::any_cast<std::string>(data[0]));
-        employee_id = std::stoi(std::any_cast<std::string>(data[1]));
-        net_amount = std::stod(std::any_cast<std::string>(data[2]));
-        discount = std::stod(std::any_cast<std::string>(data[3]));
-        gross_amount = std::stod(std::any_cast<std::string>(data[4]));
-        tender = std::stod(std::any_cast<std::string>(data[5]));
-        change = std::stod(std::any_cast<std::string>(data[6]));
-        date = utility::getDateFromString(std::any_cast<std::string>(data[7]));
-        time = utility::getTimeFromString(std::any_cast<std::string>(data[8]));
+        sales_id = std::stoi(data.at(0));
+        employee_id = std::stoi(data.at(1));
+        net_amount = std::stod(data.at(2));
+        discount = std::stod(data.at(3));
+        gross_amount = std::stod(data.at(4));
+        tender = std::stod(data.at(5));
+        change = std::stod(data.at(6));
+        date = utility::getDateFromString(data.at(7));
+        time = utility::getTimeFromString(data.at(8));
         return true;
     }
-    catch (const std::invalid_argument &e)
+    catch (const std::exception &)
     {
         return false;
     }

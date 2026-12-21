@@ -15,15 +15,15 @@ void Customer::setName(std::string name)
 }
 
 // set customer by line data
-bool Customer::setByLineData(std::vector<std::any> data)
+bool Customer::setByLineData(std::vector<std::string> data)
 {
     try
     {
-        this->setSalesId(std::stoi(std::any_cast<std::string>(data[0])));
-        this->setName(std::any_cast<std::string>((data[1])));
+        this->setSalesId(std::stoi(data.at(0)));
+        this->setName(data.at(1));
         return true;
     }
-    catch (std::invalid_argument &e)
+    catch (const std::exception &)
     {
         return false;
     }

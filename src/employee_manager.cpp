@@ -1,156 +1,91 @@
 // include header file
 #include "../include/employee_manager.h"
 
+// convert employee into csv row :: password is stored separately in the binary file
+static std::string toRow(Employee emp)
+{
+    return utility::getCsvRow({
+        std::to_string(emp.getId()),
+        emp.getUsername(),
+        emp.getName(),
+        emp.getContactNumber(),
+        utility::getDateString(emp.getAddedDate(), true),
+        utility::getDateString(emp.getRemovedDate(), true),
+        utility::getDateString(emp.getLastModified(), true),
+        emp.getStatusString(),
+    });
+}
+
+// save all employees
+static bool saveAll(const std::vector<Employee> &employees)
+{
+    std::vector<std::string> rows;
+
+    for (const Employee &employee : employees)
+    {
+        rows.push_back(toRow(employee));
+    }
+
+    return project_setup::rewriteFile(project_setup::filenames["employee"], rows);
+}
+
 // add new employee
 bool EmployeeManager::add(Employee emp)
 {
-    std::fstream file;
+    int valid_id = 1; // greatest id + 1
 
-    // open file and get latest id + 1
-    file.open(project_setup::filenames["employee"], std::ios::in); // open file in append mode
-
-    if (!file)
+    for (const Employee &employee : EmployeeManager::fetchAllEmployees())
     {
-        return false;
+        valid_id = std::max(valid_id, employee.getId() + 1);
     }
-
-    int valid_id = 1;
-
-    std::string line, headline;
-    std::getline(file, headline); // get headline
-
-    // get valid id
-    while (std::getline(file, line))
-    {
-        Employee temp_employee;
-
-        if (temp_employee.setByLineData(utility::getLineData(line)))
-        {
-            valid_id = temp_employee.getId() + 1;
-        }
-    }
-
-    file.close(); // close file
 
     emp.setId(valid_id);
 
-    // add process
-    file.open(project_setup::filenames["employee"], std::ios::app); // open file in append mode
-
-    file
-        << emp.getId() << ","
-        << emp.getUsername() << ","
-        << emp.getPassword() << ","
-        << emp.getName() << ","
-        << emp.getContactNumber() << ","
-        << utility::getDateString(emp.getAddedDate(), true) << ","
-        << utility::getDateString(emp.getRemovedDate(), true) << ","
-        << utility::getDateString(emp.getLastModified(), true) << ","
-        << emp.getStatusString() << "\n";
-
-    bool status = file.good();
-
-    return status;
-}
-
-// update username
-bool EmployeeManager::update(Employee emp)
-{
-    std::fstream file(project_setup::filenames["employee"], std::ios::in);
-
-    if (!file)
+    if (!project_setup::savePassword(project_setup::ACCOUNT_TYPE::EMPLOYEE, emp.getId(), emp.getPassword()))
     {
         return false;
     }
 
-    std::string heading, temp_file = "new_employee.csv";
-    std::getline(file, heading);
-    file.close();
+    return project_setup::appendRow(project_setup::filenames["employee"], toRow(emp));
+}
 
-    // // open file and update line
-    file.open(temp_file, std::ios::out);
-    file << heading << "\n"; // write heading
+// update employee
+bool EmployeeManager::update(Employee emp)
+{
+    std::vector<Employee> employees = EmployeeManager::fetchAllEmployees();
 
-    for (Employee &temp : EmployeeManager::fetchAllEmployees())
+    for (Employee &employee : employees)
     {
-        if (temp.getId() != emp.getId())
+        if (employee.getId() == emp.getId())
         {
-            file
-                << temp.getId() << ","
-                << temp.getUsername() << ","
-                << temp.getPassword() << ","
-                << temp.getName() << ","
-                << temp.getContactNumber() << ","
-                << utility::getDateString(temp.getAddedDate(), true) << ","
-                << utility::getDateString(temp.getRemovedDate(), true) << ","
-                << utility::getDateString(temp.getLastModified(), true) << ","
-                << temp.getStatusString() << "\n";
-        }
-        else
-        {
-            file
-                << emp.getId() << ","
-                << emp.getUsername() << ","
-                << emp.getPassword() << ","
-                << emp.getName() << ","
-                << emp.getContactNumber() << ","
-                << utility::getDateString(emp.getAddedDate(), true) << ","
-                << utility::getDateString(emp.getRemovedDate(), true) << ","
-                << utility::getDateString(emp.getLastModified(), true) << ","
-                << emp.getStatusString() << "\n";
+            if (!emp.getPassword().empty() && !project_setup::savePassword(project_setup::ACCOUNT_TYPE::EMPLOYEE, emp.getId(), emp.getPassword()))
+            {
+                return false;
+            }
+
+            employee = emp;
+            return saveAll(employees);
         }
     }
 
-    file.close(); // close file
-
-    return project_setup::updateFile(project_setup::filenames["employee"], temp_file);
+    return false;
 }
 
 // remove employee
 bool EmployeeManager::remove(int target_id)
 {
-    std::fstream file;
+    Employee employee;
 
-    // open file and get headline
-    file.open(project_setup::filenames["employee"], std::ios::in);
-
-    if (!file)
+    if (!this->fetch(target_id, employee))
     {
         return false;
     }
 
-    std::string heading, temporay_file = "employees_temp.csv";
-    std::getline(file, heading);
-    file.close();
+    std::array<int, 6> current_date_time = utility::getCurrentDateTime();
+    employee.setRemovedDate({current_date_time[0], current_date_time[1], current_date_time[2]});
+    employee.setStatus(EMPLOYEE_STATUS::INACTIVE);
 
-    // open file and update line
-    file.open(temporay_file, std::ios::out);
-    file << heading << "\n"; // write heading
-
-    for (Employee temp : EmployeeManager::fetchAllEmployees())
-    {
-        if (temp.getId() == target_id)
-        {
-            std::array<int, 6> current_date_time = utility::getCurrentDateTime();
-            temp.setRemovedDate({current_date_time[0], current_date_time[1], current_date_time[2]});
-            temp.setStatus(EMPLOYEE_STATUS::INACTIVE);
-        }
-
-        file
-            << temp.getId() << ","
-            << temp.getUsername() << ","
-            << temp.getPassword() << ","
-            << temp.getName() << ","
-            << temp.getContactNumber() << ","
-            << utility::getDateString(temp.getAddedDate(), true) << ","
-            << utility::getDateString(temp.getRemovedDate(), true) << ","
-            << utility::getDateString(temp.getLastModified(), true) << ","
-            << temp.getStatusString() << "\n";
-    }
-
-    file.close();
-
-    return project_setup::updateFile(project_setup::filenames["employee"], temporay_file);
+    return this->update(employee);
 }
 
 // fetch employee
@@ -176,6 +111,7 @@ bool EmployeeManager::fetch(int target_id, Employee &employee)
         {
             employee_found = true;
             employee = temp_employee;
+            employee.setPassword(project_setup::fetchPassword(project_setup::ACCOUNT_TYPE::EMPLOYEE, target_id));
             break;
         }
     }
@@ -188,9 +124,11 @@ bool EmployeeManager::login(std::string username, std::string password, int &cur
 {
     bool status = false;
 
+    utility::convertToLowerCase(username); // usernames are stored in lowercase
+
     for (Employee employee : EmployeeManager::fetchAllEmployees())
     {
-        if (employee.getUsername() == username && employee.getPassword() == password)
+        if (employee.getStatus() == EMPLOYEE_STATUS::ACTIVE && employee.getUsername() == username && project_setup::verifyPassword(project_setup::ACCOUNT_TYPE::EMPLOYEE, employee.getId(), password))
         {
             current_emp_id = employee.getId();
             status = true;
@@ -204,28 +142,10 @@ bool EmployeeManager::login(std::string username, std::string password, int &cur
 // get employee name
 std::string EmployeeManager::getEmployeeName(int target_id)
 {
-    std::ifstream fin(project_setup::filenames["employee"]);
+    Employee employee;
+    EmployeeManager employeeManager;
 
-    if (!fin)
-    {
-        return "Unknown";
-    }
-
-    std::string name = "Unknown";
-    std::string line;
-
-    while (std::getline(fin, line))
-    {
-        Employee temp_employee;
-
-        if (temp_employee.setByLineData(utility::getLineData(line)) && temp_employee.getId() == target_id)
-        {
-            name = temp_employee.getName();
-            break;
-        }
-    }
-
-    return name;
+    return employeeManager.fetch(target_id, employee) ? employee.getName() : "Unknown";
 }
 
 // fetch all employees
@@ -240,7 +160,7 @@ std::vector<Employee> EmployeeManager::fetchAllEmployees()
 
     std::string line;
     std::vector<Employee> employees;
-    std::vector<std::any> line_data;
+    std::map<int, std::string> passwords = project_setup::fetchAllPasswords(project_setup::ACCOUNT_TYPE::EMPLOYEE);
 
     std::getline(fin, line); // heading
 
@@ -250,6 +170,7 @@ std::vector<Employee> EmployeeManager::fetchAllEmployees()
 
         if (employee.setByLineData(utility::getLineData(line)))
         {
+            employee.setPassword(passwords[employee.getId()]);
             employees.push_back(employee);
         }
     }

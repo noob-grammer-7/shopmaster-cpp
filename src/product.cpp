@@ -81,21 +81,21 @@ void Product::setStatusByString(std::string str)
 }
 
 // setter :: set by line date
-bool Product::setByLineData(std::vector<std::any> data)
+bool Product::setByLineData(std::vector<std::string> data)
 {
     try
     {
-        this->id = std::stoi(std::any_cast<std::string>(data[0]));
-        this->name = std::any_cast<std::string>(data[1]);
-        this->rate = std::stod(std::any_cast<std::string>(data[2]));
-        this->quantity = std::stoi(std::any_cast<std::string>(data[3]));
-        this->added_date = utility::getDateFromString(std::any_cast<std::string>(data[4]));
-        this->removed_date = utility::getDateFromString(std::any_cast<std::string>(data[5]));
-        this->last_modified_date = utility::getDateFromString(std::any_cast<std::string>(data[6]));
-        this->setStatusByString(std::any_cast<std::string>(data[7]));
+        this->id = std::stoi(data.at(0));
+        this->name = data.at(1);
+        this->rate = std::stod(data.at(2));
+        this->quantity = std::stoi(data.at(3));
+        this->added_date = utility::getDateFromString(data.at(4));
+        this->removed_date = utility::getDateFromString(data.at(5));
+        this->last_modified_date = utility::getDateFromString(data.at(6));
+        this->setStatusByString(data.at(7));
         return true;
     }
-    catch (const std::invalid_argument &e)
+    catch (const std::exception &)
     {
         return false;
     }

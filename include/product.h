@@ -66,7 +66,7 @@ public:
     void setLastModifiedDate(std::array<int, 3>);
     void setStatus(PRODUCT_STATUS);
     void setStatusByString(std::string);
-    bool setByLineData(std::vector<std::any>);
+    bool setByLineData(std::vector<std::string>);
 
     // getters
     int getId() const;

@@ -41,7 +41,7 @@ void shop_interface::menu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -64,7 +64,7 @@ bool shop_interface::registration()
 {
     int ward;
     bool status = false;
-    std::string name, pan, contact_number, currency, district, municipality, tole_village;
+    std::string name, pan, contact_number, currency, district, municipality, tole_village, buffer;
 
     Shop shop;
     ShopManager shopManager;
@@ -75,47 +75,50 @@ bool shop_interface::registration()
         utility::header("SHOP REGISTRATION");
         utility::showMessage(utility::MESSAGE_TYPE::INFO, "Shop has not been registered yet!");
 
-        std::cout << "\n\nName                   :: ";
-        std::getline(std::cin, name);
+        std::cout << "\n";
+        utility::readRequired("\nName                   :: ", name);
         shop.setName(name);
 
         std::cout << "\nPAN                    :: ";
-        std::getline(std::cin, pan);
+        utility::readLine(pan);
         shop.setPan(pan);
 
         std::cout << "\nContact Number         :: ";
-        std::getline(std::cin, contact_number);
+        utility::readLine(contact_number);
         shop.setContactNumber(contact_number);
 
         std::cout << "\nCurrency               :: ";
-        std::getline(std::cin, currency);
+        utility::readLine(currency);
         shop.setCurrency(currency);
 
         std::cout << "\nAddress (District)     :: ";
-        std::getline(std::cin, district);
+        utility::readLine(district);
 
         std::cout << "\nAddress (Municipality) :: ";
-        std::getline(std::cin, municipality);
+        utility::readLine(municipality);
 
         std::cout << "\nAddress (Tole/Village) :: ";
-        std::getline(std::cin, tole_village);
+        utility::readLine(tole_village);
 
         while (true)
         {
             std::cout << "\nAddress (Ward)         :: ";
-            std::cin >> ward;
+            utility::readLine(buffer);
 
-            if (std::cin.fail())
+            try
             {
-                std::cin.clear();
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-                utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
+                ward = utility::parseInt(buffer);
+
+                if (ward > 0)
+                {
+                    break; // valid input, exit loop
+                }
             }
-            else
+            catch (const std::exception &)
             {
-                std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // clean up leftover newline
-                break;                                                              // valid input, exit loop
             }
+
+            utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
         }
 
         shop.setAddress(district, municipality, tole_village, ward);
@@ -143,16 +146,14 @@ bool shop_interface::registration()
 
             std::string choice;
 
-            std::cout << "Do you want to try again [y/n]?";
-            std::getline(std::cin, choice);
+            std::cout << "\n\nDo you want to try again [y/n]? ";
+            utility::readLine(choice);
 
             if (choice != "Y" && choice != "y")
             {
                 break;
             }
         }
-
-        utility::pauseScreen();
     }
 
     return status;
@@ -167,7 +168,6 @@ void shop_interface::update(Shop &shop)
     std::string choice;
     std::string name, pan, contact_number, currency, district, municipality, tole_village, ward_str;
 
-    Shop new_shop;
     ShopManager shopManager;
 
     utility::header("UPDATE SHOP DETAILS");
@@ -175,28 +175,28 @@ void shop_interface::update(Shop &shop)
 
     // get new details
     std::cout << "\n\nName                   :: ";
-    std::getline(std::cin, name);
+    utility::readLine(name);
 
     std::cout << "\nPAN                    :: ";
-    std::getline(std::cin, pan);
+    utility::readLine(pan);
 
     std::cout << "\nContact Number         :: ";
-    std::getline(std::cin, contact_number);
+    utility::readLine(contact_number);
 
     std::cout << "\nCurrency               :: ";
-    std::getline(std::cin, currency);
+    utility::readLine(currency);
 
     std::cout << "\nAddress (District)     :: ";
-    std::getline(std::cin, district);
+    utility::readLine(district);
 
     std::cout << "\nAddress (Municipality) :: ";
-    std::getline(std::cin, municipality);
+    utility::readLine(municipality);
 
     std::cout << "\nAddress (Tole/Village) :: ";
-    std::getline(std::cin, tole_village);
+    utility::readLine(tole_village);
 
     std::cout << "\nAddress (Ward)         :: ";
-    std::getline(std::cin, ward_str);
+    utility::readLine(ward_str);
 
     // change only the intended data
     if (name != "" && name != shop.getName())
@@ -245,7 +245,12 @@ void shop_interface::update(Shop &shop)
     {
         try
         {
-            ward = std::stoi(ward_str);
+            ward = utility::parseInt(ward_str);
+
+            if (ward <= 0)
+            {
+                throw std::out_of_range("ward");
+            }
 
             if (ward != shop.getWard())
             {
@@ -253,17 +258,10 @@ void shop_interface::update(Shop &shop)
                 shop.setWard(ward);
             }
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
-#ifdef DEBUG_MODE
-            std::cerr << "\nError: " << e.what() << "\n";
-#endif
-        }
-        catch (const std::out_of_range &e)
-        {
-#ifdef DEBUG_MODE
-            std::cerr << "\nError: " << e.what() << "\n";
-#endif
+            utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid ward! Press any key to continue without changing it...");
+            utility::pauseScreen();
         }
     }
 
@@ -284,7 +282,7 @@ void shop_interface::update(Shop &shop)
     std::cout << "Address          :: " << shop.getAddress() << "\n";
 
     std::cout << "\nAre you sure you want to update [y/n]? ";
-    std::getline(std::cin, choice);
+    utility::readLine(choice);
 
     if (choice != "Y" && choice != "y")
     {

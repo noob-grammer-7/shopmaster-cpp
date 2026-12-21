@@ -27,7 +27,7 @@ public:
     // setters
     void setSalesId(int id);
     void setName(std::string name);
-    bool setByLineData(std::vector<std::any>);
+    bool setByLineData(std::vector<std::string>);
 
     // getters
     int getSalesId() const;

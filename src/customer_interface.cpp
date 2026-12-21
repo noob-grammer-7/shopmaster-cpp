@@ -23,7 +23,7 @@ void customer_interface::adminMenu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -99,13 +99,13 @@ void customer_interface::searchBySalesId()
         }
 
         std::cout << "Enter sales ID to search :: ";
-        std::getline(std::cin, sales_id_str);
+        utility::readLine(sales_id_str);
 
         try
         {
-            sales_id = std::stoi(sales_id_str);
+            sales_id = utility::parseInt(sales_id_str);
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             valid_id = false;
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input");
@@ -132,7 +132,7 @@ void customer_interface::searchBySalesId()
         }
 
         std::cout << "\n\nDo you want to search another customer [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -164,7 +164,7 @@ void customer_interface::searchByName()
         }
 
         std::cout << "Enter customer name to search :: ";
-        std::getline(std::cin, target_name);
+        utility::readLine(target_name);
 
         std::cout << "\n";
         utility::showLine({11, 25}, {"Sales ID", "Name"});
@@ -188,7 +188,7 @@ void customer_interface::searchByName()
         }
 
         std::cout << "\nDo you want to search another customer [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {

@@ -36,7 +36,7 @@ public:
     void setChange(double);
     void setDate(std::array<int, 3>);
     void setTime(std::array<int, 3>);
-    bool setByLineData(std::vector<std::any>);
+    bool setByLineData(std::vector<std::string>);
 
     // getters
     int getSalesId() const;

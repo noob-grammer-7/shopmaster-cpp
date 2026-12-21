@@ -7,7 +7,7 @@ void employee_interface::adminMenu()
     std::string choice;
 
     const std::map<int, std::string> options = {
-        {1, "View Employeess"},
+        {1, "View Employees"},
         {2, "Search Employee By ID"},
         {3, "Search Employee By Username"},
         {4, "Search Employee By Name"},
@@ -19,7 +19,7 @@ void employee_interface::adminMenu()
 
     while (true)
     {
-        utility::header("EMPLOYEE view MENU");
+        utility::header("EMPLOYEE MANAGEMENT MENU");
 
         for (const auto &options : options)
         {
@@ -27,7 +27,7 @@ void employee_interface::adminMenu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -97,7 +97,6 @@ void employee_interface::showDetails(int current_employee_id)
 // login
 bool employee_interface::login(int &current_employee_id)
 {
-    Employee employee;
     EmployeeManager employeeManager;
 
     int chance = 3;
@@ -112,10 +111,10 @@ bool employee_interface::login(int &current_employee_id)
         utility::header("EMPLOYEE LOGIN");
 
         std::cout << "Username :: ";
-        std::getline(std::cin, username);
+        utility::readLine(username);
 
         std::cout << "\nPassword :: ";
-        std::getline(std::cin, password);
+        utility::readPassword(password);
 
         if (employeeManager.login(username, password, current_employee_id))
         {
@@ -138,13 +137,11 @@ bool employee_interface::login(int &current_employee_id)
         else
         {
             std::cout << "\n\nDo you want to try again [y/n]? ";
-            std::getline(std::cin, choice);
+            utility::readLine(choice);
 
             if (choice != "Y" && choice != "y")
             {
-                std::cout << "\nExiting program...\n";
-                std::this_thread::sleep_for(std::chrono::seconds(1));
-                exit(0);
+                break; // back to the main menu
             }
         }
     }
@@ -187,11 +184,11 @@ void employee_interface::searchById()
 
         utility::header("SEARCH EMPLOYEE BY ID");
         std::cout << "Enter employee ID to search :: ";
-        std::getline(std::cin, id_str);
+        utility::readLine(id_str);
 
         try
         {
-            id = std::stoi(id_str);
+            id = utility::parseInt(id_str);
 
             for (Employee employee : employees)
             {
@@ -208,13 +205,13 @@ void employee_interface::searchById()
                 utility::showMessage(utility::MESSAGE_TYPE::INFO, "\nNo employee found with this ID.");
             }
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!");
         }
 
         std::cout << "\n\nDo you want to search another employee [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -240,7 +237,7 @@ void employee_interface::searchByName()
         all_employees = EmployeeManager::fetchAllEmployees(); // fetch all employees
 
         std::cout << "Enter name to search :: ";
-        std::getline(std::cin, name);
+        utility::readLine(name);
 
         utility::convertToLowerCase(name); // convert provided name into lowercase
 
@@ -266,7 +263,7 @@ void employee_interface::searchByName()
         }
 
         std::cout << "\nDo you want to search another employee [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -291,7 +288,9 @@ void employee_interface::searchByUsername()
         utility::header("SEARCH EMPLOYEE BY USERNAME");
 
         std::cout << "Enter username to search :: ";
-        std::getline(std::cin, username);
+        utility::readLine(username);
+
+        utility::convertToLowerCase(username); // usernames are stored in lowercase
 
         for (Employee employee : employees)
         {
@@ -309,7 +308,7 @@ void employee_interface::searchByUsername()
         }
 
         std::cout << "\n\nDo you want to search another employee [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -349,8 +348,8 @@ void employee_interface::add()
             employees = EmployeeManager::fetchAllEmployees(); // fetch all employees
 
             utility::header("ADD NEW EMPLOYEE");
-            std::cout << "Username          :: ";
-            std::getline(std::cin, username);
+            utility::readRequired("Username          :: ", username);
+            utility::convertToLowerCase(username); // usernames are stored in lowercase
 
             for (Employee temp_employee : employees)
             {
@@ -367,9 +366,9 @@ void employee_interface::add()
             }
             else
             {
-                utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nThis username is already take!");
+                utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nThis username is already taken!");
                 std::cout << "\n\nDo you want to try again [y/n]? ";
-                std::getline(std::cin, choice);
+                utility::readLine(choice);
 
                 if (choice != "Y" && choice != "y")
                 {
@@ -380,16 +379,14 @@ void employee_interface::add()
 
         employee.setUsername(username);
 
-        std::cout << "\nPassword          :: ";
-        std::getline(std::cin, password);
+        utility::readRequiredPassword("\nPassword          :: ", password, project_setup::max_password_length);
         employee.setPassword(password);
 
-        std::cout << "\nName              :: ";
-        std::getline(std::cin, name);
+        utility::readRequired("\nName              :: ", name);
         employee.setName(name);
 
         std::cout << "\nContact Number    :: ";
-        std::getline(std::cin, contact_number);
+        utility::readLine(contact_number);
         employee.setContactNumber(contact_number);
 
         employee.setStatus(EMPLOYEE_STATUS::ACTIVE);
@@ -399,7 +396,7 @@ void employee_interface::add()
         // show employee details
         utility::header("ADD NEW EMPLOYEE");
         std::cout << "Username          :: " << employee.getUsername() << "\n";
-        std::cout << "Password          :: " << employee.getPassword() << "\n";
+        std::cout << "Password          :: " << utility::password_mask << "\n";
         std::cout << "Name              :: " << employee.getName() << "\n";
         std::cout << "Contact Number    :: " << employee.getContactNumber() << "\n";
         std::cout << "Added Date        :: " << utility::getDateString(employee.getAddedDate(), false) << "\n";
@@ -407,7 +404,7 @@ void employee_interface::add()
 
         // ask user to proceed
         std::cout << "\nAre you sure you want to add [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "Y" && choice != "y")
         {
@@ -425,8 +422,8 @@ void employee_interface::add()
             }
         }
 
-        std::cout << "\n\nDo you want to add another employee [y/n]?";
-        std::getline(std::cin, choice);
+        std::cout << "\n\nDo you want to add another employee [y/n]? ";
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -453,11 +450,11 @@ void employee_interface::update()
         utility::header("UPDATE EMPLOYEE DETAILS");
 
         std::cout << "Enter employee ID to update :: ";
-        std::getline(std::cin, id_str);
+        utility::readLine(id_str);
 
         try
         {
-            id = std::stoi(id_str);
+            id = utility::parseInt(id_str);
 
             // check for id presence
             id_found = false;
@@ -482,7 +479,7 @@ void employee_interface::update()
 
                 // try again
                 std::cout << "\n\nDo you want to try again [y/n]? ";
-                std::getline(std::cin, choice);
+                utility::readLine(choice);
 
                 if (choice != "Y" && choice != "y")
                 {
@@ -491,17 +488,13 @@ void employee_interface::update()
 
                 continue;
             }
-
-            std::cout << "\nID found :: " << std::boolalpha << id_found;
-
-            utility::pauseScreen();
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!");
 
             std::cout << "\n\nDo you want to try again [y/n]? ";
-            std::getline(std::cin, choice);
+            utility::readLine(choice);
 
             if (choice != "Y" && choice != "y")
             {
@@ -518,12 +511,12 @@ void employee_interface::update()
     // initial details
     std::cout << "INITIAL DETAILS";
     std::cout << "\n\nUsername       :: " << employee.getUsername();
-    std::cout << "\nPassword       :: " << employee.getPassword();
+    std::cout << "\nPassword       :: " << utility::password_mask;
     std::cout << "\nName           :: " << employee.getName();
     std::cout << "\nContact Number :: " << employee.getContactNumber();
     std::cout << "\nAdded on       :: " << utility::getDateString(employee.getAddedDate(), false);
-    std::cout << "\nRemoved on     :: " << utility::getDateString(employee.getLastModified(), false);
-    std::cout << "\nLast modified  :: " << utility::getDateString(employee.getRemovedDate(), false);
+    std::cout << "\nRemoved on     :: " << utility::getDateString(employee.getRemovedDate(), false);
+    std::cout << "\nLast modified  :: " << utility::getDateString(employee.getLastModified(), false);
     std::cout << "\nStatus         :: " << employee.getStatusString();
 
     std::cout << "\n\nYou can press enter if you don't want to update the specific details...";
@@ -539,9 +532,11 @@ void employee_interface::update()
         valid_username = true;
 
         std::cout << "\n\nUsername       :: ";
-        std::getline(std::cin, username);
+        utility::readLine(username);
 
-        if (username.empty())
+        utility::convertToLowerCase(username); // usernames are stored in lowercase
+
+        if (utility::isBlank(username) || username == employee.getUsername()) // unchanged
         {
             break;
         }
@@ -566,7 +561,7 @@ void employee_interface::update()
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nThis username is already taken!");
 
             std::cout << "\n\nDo you want to try again [y/n]? ";
-            std::getline(std::cin, choice);
+            utility::readLine(choice);
 
             if (choice != "Y" && choice != "y")
             {
@@ -577,19 +572,23 @@ void employee_interface::update()
 
     // getting password
     std::cout << "\nPassword       :: ";
-    std::getline(std::cin, password);
+    utility::readPassword(password);
 
-    if (!password.empty())
+    if (password.length() > project_setup::max_password_length)
+    {
+        utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nPassword is too long! Keeping the old password.\n");
+    }
+    else if (!utility::isBlank(password))
     {
         employee.setPassword(password);
         detail_modified = true;
     }
 
-    // getting first name
+    // getting name
     std::cout << "\nName           :: ";
-    std::getline(std::cin, name);
+    utility::readLine(name);
 
-    if (!name.empty())
+    if (!utility::isBlank(name))
     {
         employee.setName(name);
         detail_modified = true;
@@ -597,7 +596,7 @@ void employee_interface::update()
 
     // getting contact number
     std::cout << "\nContact number :: ";
-    std::getline(std::cin, contact_number);
+    utility::readLine(contact_number);
 
     if (!contact_number.empty())
     {
@@ -617,12 +616,12 @@ void employee_interface::update()
     utility::header("UPDATE EMPLOYEE DETAILS");
     std::cout << "NEW DETAILS";
     std::cout << "\n\nUsername       :: " << employee.getUsername();
-    std::cout << "\nPassword       :: " << employee.getPassword();
+    std::cout << "\nPassword       :: " << utility::password_mask;
     std::cout << "\nName           :: " << employee.getName();
     std::cout << "\nContact Number :: " << employee.getContactNumber();
 
-    std::cout << "\n\nAre your sure you want to update [y/n]? ";
-    std::getline(std::cin, choice);
+    std::cout << "\n\nAre you sure you want to update [y/n]? ";
+    utility::readLine(choice);
 
     if (choice != "Y" && choice != "y")
     {
@@ -673,15 +672,15 @@ void employee_interface::remove()
         utility::header("REMOVE EMPLOYEE");
 
         std::cout << "Enter employee ID to remove :: ";
-        std::getline(std::cin, id_str);
+        utility::readLine(id_str);
 
         // employee id validity test
         try
         {
-            id = std::stoi(id_str);
+            id = utility::parseInt(id_str);
             valid_id = true;
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!");
         }
@@ -730,7 +729,7 @@ void employee_interface::remove()
                 else
                 {
                     std::cout << "\n\nAre you sure you want to remove this employee [y/n]? ";
-                    std::getline(std::cin, choice);
+                    utility::readLine(choice);
 
                     if (choice != "y" && choice != "Y")
                     {
@@ -754,7 +753,7 @@ void employee_interface::remove()
         }
 
         std::cout << "\n\nDo you want to remove another employee [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {

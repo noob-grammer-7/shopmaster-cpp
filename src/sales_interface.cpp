@@ -27,7 +27,7 @@ void sales_interface::menu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -85,13 +85,13 @@ void sales_interface::searchInvoice()
         valid_id = true;
 
         std::cout << "Enter sales ID to search :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         try
         {
-            id = std::stoi(buffer);
+            id = utility::parseInt(buffer);
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             valid_id = false;
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -130,7 +130,7 @@ void sales_interface::searchInvoice()
         }
 
         std::cout << "\nDo you want to search another invoice [y/n]? ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         if (buffer != "Y" && buffer != "y")
         {
@@ -150,7 +150,7 @@ void sales_interface::searchSalesReportByCustomerName()
         utility::header("SEARCH SALES REPORT BY CUSTOMER NAME");
 
         std::cout << "Enter customer name to search :: ";
-        std::getline(std::cin, name);
+        utility::readLine(name);
 
         sales = SalesManager::fetchSalesReportsByCustomerName(name);
 
@@ -166,7 +166,7 @@ void sales_interface::searchSalesReportByCustomerName()
         }
 
         std::cout << "\nDo you want to search another sales report [y/n]? ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice != "Y" && choice != "y")
         {
@@ -236,13 +236,18 @@ void sales_interface::searchDailySalesReport()
 
         // get year
         std::cout << "Year      :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         try
         {
-            year = std::stoi(buffer);
+            year = utility::parseInt(buffer);
+
+            if (year < 1)
+            {
+                throw std::out_of_range("year");
+            }
         }
-        catch (const std::invalid_argument &e)
+        catch (const std::exception &)
         {
             valid_date = false;
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -252,13 +257,18 @@ void sales_interface::searchDailySalesReport()
         {
             // get month
             std::cout << "\nMonth     :: ";
-            std::getline(std::cin, buffer);
+            utility::readLine(buffer);
 
             try
             {
-                month = std::stoi(buffer);
+                month = utility::parseInt(buffer);
+
+                if (month < 1 || month > 12)
+                {
+                    throw std::out_of_range("month");
+                }
             }
-            catch (const std::invalid_argument &e)
+            catch (const std::exception &)
             {
                 valid_date = false;
                 utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -268,13 +278,18 @@ void sales_interface::searchDailySalesReport()
             {
                 // get day
                 std::cout << "\nDay       :: ";
-                std::getline(std::cin, buffer);
+                utility::readLine(buffer);
 
                 try
                 {
-                    day = std::stoi(buffer);
+                    day = utility::parseInt(buffer);
+
+                    if (day < 1 || day > 31)
+                    {
+                        throw std::out_of_range("day");
+                    }
                 }
-                catch (const std::invalid_argument &e)
+                catch (const std::exception &)
                 {
                     valid_date = false;
                     utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -293,7 +308,7 @@ void sales_interface::searchDailySalesReport()
                     {
                         utility::header("DAILY SALES REPORT");
 
-                        std::cout << "Date :: " << year << "-" << month << "-" << day << "\n\n";
+                        std::cout << "Date :: " << utility::getDateString({year, month, day}, false) << "\n\n";
 
                         sales_interface::viewFormattedSalesReport(sales);
                     }
@@ -301,8 +316,8 @@ void sales_interface::searchDailySalesReport()
             }
         }
 
-        std::cout << "\nDo you want to search another saily sales report [y/n]? :: ";
-        std::getline(std::cin, choice);
+        std::cout << "\nDo you want to search another daily sales report [y/n]? :: ";
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -327,13 +342,18 @@ void sales_interface::searchMonthlySalesReport()
 
         // get year
         std::cout << "Year      :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         try
         {
-            year = std::stoi(buffer);
+            year = utility::parseInt(buffer);
+
+            if (year < 1)
+            {
+                throw std::out_of_range("year");
+            }
         }
-        catch (const std::exception &e)
+        catch (const std::exception &)
         {
             valid_date = false;
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -343,13 +363,18 @@ void sales_interface::searchMonthlySalesReport()
         {
             // get month
             std::cout << "\nMonth     :: ";
-            std::getline(std::cin, buffer);
+            utility::readLine(buffer);
 
             try
             {
-                month = std::stoi(buffer);
+                month = utility::parseInt(buffer);
+
+                if (month < 1 || month > 12)
+                {
+                    throw std::out_of_range("month");
+                }
             }
-            catch (const std::invalid_argument &e)
+            catch (const std::exception &)
             {
                 valid_date = false;
                 utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -371,8 +396,8 @@ void sales_interface::searchMonthlySalesReport()
             }
         }
 
-        std::cout << "\nDo you want to search another saily sales report [y/n]? :: ";
-        std::getline(std::cin, choice);
+        std::cout << "\nDo you want to search another monthly sales report [y/n]? :: ";
+        utility::readLine(choice);
 
         if (choice != "y" && choice != "Y")
         {
@@ -394,16 +419,22 @@ void sales_interface::searchAnnualSalesReport()
     {
         utility::header("ANNUAL SALES REPORT");
 
+        valid_date = true;
+
         // get year
         std::cout << "Year      :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         try
         {
-            year = std::stoi(buffer);
-            valid_date = true;
+            year = utility::parseInt(buffer);
+
+            if (year < 1)
+            {
+                throw std::out_of_range("year");
+            }
         }
-        catch (const std::exception &e)
+        catch (const std::exception &)
         {
             valid_date = false;
             utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "\nInvalid input!\n");
@@ -425,7 +456,7 @@ void sales_interface::searchAnnualSalesReport()
         }
 
         std::cout << "\nDo you want to search another sales report [y/n]? :: ";
-        std::getline(std::cin, buffer);
+        utility::readLine(buffer);
 
         if (buffer != "y" && buffer != "Y")
         {
@@ -439,6 +470,14 @@ void sales_interface::viewFormattedSalesReport(std::vector<Sales> sales)
 {
     double total_net_amount = 0.0;
     double total_gross_amount = 0.0;
+
+    // load customer names once instead of reading the file for every row
+    std::map<int, std::string> customer_names;
+
+    for (const Customer &customer : CustomerManager::fetchAllCustomers())
+    {
+        customer_names.emplace(customer.getSalesId(), customer.getName());
+    }
 
     std::cout << std::left << std::setw(10) << "Sales ID"
               << std::setw(25) << "Customer Name"
@@ -456,20 +495,22 @@ void sales_interface::viewFormattedSalesReport(std::vector<Sales> sales)
         total_net_amount += sale.getNetAmount();
         total_gross_amount += sale.getGrossAmount();
 
+        auto customer_name = customer_names.find(sale.getSalesId());
+
         std::cout << std::left << std::setw(10) << sale.getSalesId()
-                  << std::setw(25) << CustomerManager::getCustomerName(sale.getSalesId())
+                  << std::setw(25) << (customer_name != customer_names.end() ? customer_name->second : "Unknown")
                   << std::setw(8) << sale.getEmployeeId()
-                  << std::setw(10) << std::right << sale.getNetAmount() << "  "
+                  << std::setw(10) << std::right << utility::getFormattedDouble(sale.getNetAmount()) << "  "
                   << std::setw(12) << sale.getDiscount() << "  "
-                  << std::setw(12) << sale.getGrossAmount() << "  "
-                  << std::setw(8) << sale.getTender() << "  "
-                  << std::setw(8) << sale.getChange() << "  "
+                  << std::setw(12) << utility::getFormattedDouble(sale.getGrossAmount()) << "  "
+                  << std::setw(8) << utility::getFormattedDouble(sale.getTender()) << "  "
+                  << std::setw(8) << utility::getFormattedDouble(sale.getChange()) << "  "
                   << std::setw(10) << std::left << utility::getDateString(sale.getDate(), false) << "  "
                   << utility::getTimeString(sale.getTime(), false) << "\n";
     }
 
-    std::cout << "\nTotal net amount     :: " << total_net_amount;
-    std::cout << "\nTotal gross amount   :: " << total_gross_amount << "\n";
+    std::cout << "\nTotal net amount     :: " << utility::getFormattedDouble(total_net_amount);
+    std::cout << "\nTotal gross amount   :: " << utility::getFormattedDouble(total_gross_amount) << "\n";
 }
 
 // show invoice
@@ -514,32 +555,36 @@ void sales_interface::showInvoice(Sales sales, std::vector<Product> cart, Custom
 
         std::cout << std::left << std::setw(6) << product.getId()
                   << std::setw(25) << product.getName()
-                  << std::setw(10) << std::right << product.getRate() << "  "
+                  << std::setw(10) << std::right << utility::getFormattedDouble(product.getRate()) << "  "
                   << std::setw(7) << product.getQuantity() << "  "
-                  << std::setw(10) << total << "\n";
+                  << std::setw(10) << utility::getFormattedDouble(total) << "\n";
     }
 
-    std::cout << "\nNet amount        :: " << sales.getNetAmount();
+    std::cout << "\nNet amount        :: " << utility::getFormattedDouble(sales.getNetAmount());
     std::cout << "\nDiscount          :: " << sales.getDiscount() << "%";
-    std::cout << "\nGross amount      :: " << sales.getGrossAmount();
-    std::cout << "\nTender            :: " << sales.getTender();
-    std::cout << "\nChange            :: " << sales.getChange() << "\n";
+    std::cout << "\nGross amount      :: " << utility::getFormattedDouble(sales.getGrossAmount());
+    std::cout << "\nTender            :: " << utility::getFormattedDouble(sales.getTender());
+    std::cout << "\nChange            :: " << utility::getFormattedDouble(sales.getChange()) << "\n";
 }
 
 // save invoice
 bool sales_interface::saveInvoice(Sales sales, std::vector<Product> cart, Customer customer)
 {
-    // customer
-    CustomerManager customerManager;
-    bool customer_response = customerManager.add(customer);
+    // sold products :: goes first, so nothing else is recorded if the stock can't be updated
+    ProductManager productManager;
+
+    if (!productManager.sellProduct(cart))
+    {
+        return false;
+    }
 
     // sales
     SalesManager salesManager;
     bool sales_response = salesManager.add(sales);
 
-    // sold products
-    ProductManager productManager;
-    bool sold_product_response = productManager.sellProduct(cart);
+    // customer
+    CustomerManager customerManager;
+    bool customer_response = customerManager.add(customer);
 
-    return customer_response && sales_response && sold_product_response;
+    return sales_response && customer_response;
 }

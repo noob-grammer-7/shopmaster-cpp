@@ -31,15 +31,7 @@ bool ShopManager::registrationStatus()
 // register shop
 bool ShopManager::registration(Shop shop)
 {
-    std::ofstream file(project_setup::filenames["shop"], std::ios::app);
-
-    file << shop.getName() << "," << shop.getPan() << "," << shop.getContactNumber() << "," << shop.getCurrency() << "," << shop.getDistrict() << "," << shop.getMunicipality() << "," << shop.getToleVillage() << "," << shop.getWard() << "\n";
-
-    bool status = file.good();
-
-    file.close();
-
-    return status;
+    return this->update(shop);
 }
 
 // fetch shop details
@@ -67,29 +59,18 @@ bool ShopManager::fetch(Shop &shop)
 // update shop details
 bool ShopManager::update(Shop shop)
 {
-    std::fstream file;
+    std::string row = utility::getCsvRow({
+        shop.getName(),
+        shop.getPan(),
+        shop.getContactNumber(),
+        shop.getCurrency(),
+        shop.getDistrict(),
+        shop.getMunicipality(),
+        shop.getToleVillage(),
+        std::to_string(shop.getWard()),
+    });
 
-    file.open(project_setup::filenames["shop"], std::ios::in);
-
-    if (!file)
-    {
-        return false;
-    }
-
-    std::string headline;
-    std::getline(file, headline); // get headline
-    file.close();
-
-    // write new data
-    file.open(project_setup::filenames["shop"], std::ios::out);
-    file << headline << "\n";
-    file << shop.getName() << "," << shop.getPan() << "," << shop.getContactNumber() << "," << shop.getCurrency() << "," << shop.getDistrict() << "," << shop.getMunicipality() << "," << shop.getToleVillage() << "," << shop.getWard() << "\n";
-
-    bool status = file.good();
-
-    file.close();
-
-    return status;
+    return project_setup::rewriteFile(project_setup::filenames["shop"], {row});
 }
 
 // get currency

@@ -33,9 +33,12 @@ int main()
     // Change working directory into the folder
     std::filesystem::current_path(folder);
 
-    // background process :: file setup
-    std::thread project_setup_thread(project_setup::fileSetup); // file setup thread
-    project_setup_thread.detach();
+    // file setup :: must finish before the menus start reading the files
+    if (!project_setup::fileSetup())
+    {
+        utility::showMessage(utility::MESSAGE_TYPE::FAILURE, "Could not set up the data files!\n");
+        return 1;
+    }
 
     mainMenu(); // main menu
 
@@ -64,7 +67,7 @@ void mainMenu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -138,7 +141,7 @@ void adminMain()
                 std::string choice;
 
                 std::cout << "\n\nDo you want to try again [y/n]? :: ";
-                std::getline(std::cin, choice);
+                utility::readLine(choice);
 
                 if (choice != "Y" && choice != "y")
                 {
@@ -204,7 +207,7 @@ void adminMenu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -233,7 +236,7 @@ void adminMenu()
         else if (choice == "7")
         {
             std::cout << "\nAre you sure you want to log out [y/n]? ";
-            std::getline(std::cin, choice);
+            utility::readLine(choice);
 
             if (choice == "y" || choice == "Y")
             {
@@ -289,7 +292,7 @@ void employeeMenu()
         }
 
         std::cout << "\nYour choice :: ";
-        std::getline(std::cin, choice);
+        utility::readLine(choice);
 
         if (choice == "1")
         {
@@ -322,7 +325,7 @@ void employeeMenu()
         else if (choice == "8") // log out
         {
             std::cout << "\nAre you sure you want to logout [y/n]? ";
-            std::getline(std::cin, choice);
+            utility::readLine(choice);
 
             if (choice == "y" || choice == "Y")
             {
