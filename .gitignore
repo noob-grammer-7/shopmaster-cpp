@@ -1,6 +1,9 @@
 # ignore output folder
 **/output/
 
+# ignore releases folder
+/releases
+
 # ignore build folder
 **/build/
 
